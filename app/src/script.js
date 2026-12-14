@@ -8,7 +8,7 @@ const CITY={sc:"Santa Cruz de la Sierra, Bolivia",sucre:"Sucre, Bolivia",potosi:
 const BUS={"Cruz del Sur":"https://www.cruzdelsur.com.pe","Oltursa":"https://www.oltursa.pe","Civa":"https://www.civa.com.pe","Bolivia Hop":"https://bushop.com/bolivia/","Tica Bus":"https://ticabus.com","Transnica":"https://www.transnica.com","Tracopa":"https://tracopacr.com","Copa":"https://www.copaair.com/es/vuelos-desde-peru-a-costa-rica","LATAM":"https://www.latamairlines.com","Trans Copacabana MEM":"https://www.busbud.com/en/bus-company/trans-copacabana-mem-1","Trans Emperador":"https://www.busbud.com/en/bus-company/trans-emperador","Titicaca Bolivia":"https://www.busbud.com/en/bus-company/trans-titicaca","Trans Titicaca":"https://www.busbud.com/en/bus-company/trans-titicaca","Soyuz":"https://www.busbud.com/en/bus-company/peru-bus"};
 const OWN=new Set(["Cruz del Sur","Oltursa","Civa","Bolivia Hop","Tica Bus","Transnica","Tracopa","Copa","LATAM"]);
 const BUSN=["Trans Copacabana MEM","Cruz del Sur","Oltursa","Civa","Bolivia Hop","Titicaca Bolivia","Trans Titicaca","Tica Bus","Transnica","Tracopa","Blanco Lobo","Copa","LATAM","Bolívar","Trans Emperador","Trans Real","11 de Julio","Trans Avaroa","Trans Omar","Trans Manco Kapac","Julsa","Inka Express","Turismo Mer","Expreso Los Chankas","Bredde","Soyuz"];
-const COL={Bolivien:["#7b3f1d","#d0742c"],Peru:["#5b1f2a","#c2413b"],"Costa Rica":["#0f4a43","#2c9c7a"]};
+const COL={Bolivien:["#6e4329","#c08a62"],Peru:["#5b1f2a","#c2413b"],"Costa Rica":["#0f4a43","#2c9c7a"]};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const D=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -47,7 +47,7 @@ const ICON={
  hike:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v4M12 14l-1-5 4 2 2 3M8 10l3-1M18 9v12"/></svg>',
  down:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>'};
 const sm=k=>ICON[k].replace('<svg','<svg width="16" height="16"');
-const TC={Anreise:['plane','#3b82f6'],Abreise:['plane','#3b82f6'],Reisetag:['bus','#3b82f6'],Aktiv:['hike','#f07b2c'],Tour:['compass','#e0457b'],Pause:['couch','#22a06b']};
+const TC={Anreise:['plane','#3b82f6'],Abreise:['plane','#3b82f6'],Reisetag:['bus','#3b82f6'],Aktiv:['hike','#cf8859'],Tour:['compass','#e0457b'],Pause:['couch','#22a06b']};
 const TYP=Object.fromEntries(Object.entries(TC).map(([k,v])=>[k,v[0]]));
 const TABS=[['doc','Programm'],['camera','Sehenswürdigkeiten'],['bus','Busfahrt'],['bed','Unterkunft'],['cost','Kosten'],['note','Notizen']];
 function art(land,seed){const [a,b]=COL[land];const cr=land=='Costa Rica';
@@ -116,7 +116,7 @@ function drawMap(){const [s0,s1]=RANGE[T[mi].id];const pts=SEQ.map(id=>P[id]);co
  // dann Hauptorte, dann der Rest. Beim Hineinzoomen werden die Abstände größer und mehr Namen passen.
  cand.sort((a,b)=>a.pri-b.pri||a.j-b.j);
  const box=[],gap=3*k,dr=6*k,dotB=cand.map(q=>[q.p.x-dr,q.p.y-dr,q.p.x+dr,q.p.y+dr,q.id]);let labels='';
- for(const q of cand){const fs=(q.c=='now'?17:14)*k,tw=NAMES[q.id].length*fs*.56,y0=q.p.y-fs*.72+5*k,y1=y0+fs;
+ for(const q of cand){const fs=(q.c=='now'?17:14)*k,tw=NAMES[q.id].length*fs*.62,y0=q.p.y-fs*.72+5*k,y1=y0+fs;
   for(const side of[1,-1]){const x0=side>0?q.p.x+9*k:q.p.x-9*k-tw,x1=x0+tw;
    if(q.pri&&(x0<mvb[0]||x1>mvb[0]+w))continue;
    const hit=b=>x0<b[2]+gap&&x1>b[0]-gap&&y0<b[3]+gap&&y1>b[1]-gap;if(box.some(hit)||(q.pri&&dotB.some(b=>b[4]!=q.id&&hit(b))))continue;
@@ -145,8 +145,8 @@ const pup=e=>{PT.delete(e.pointerId);if(PT.size<2)lastD=0;if(e.type=='pointerup'
 map.addEventListener('pointerup',pup);map.addEventListener('pointercancel',pup);
 // ---- nav
 let cur=0;
-const ctr=document.getElementById('ctr'),dotsEl=document.getElementById('dots');
-function setCur(i){cur=i;placeMap(i);const s=T[i];ctr.textContent=`Ort ${i+1}/${T.length}`;
+const dotsEl=document.getElementById('dots');
+function setCur(i){cur=i;placeMap(i);const s=T[i];
  dotsEl.innerHTML=T.map((_,j)=>`<i class="${j==i?'on':j<i?'p':''}"></i>`).join('');
  if(location.hash.slice(1)!=s.id)history.replaceState(null,'','#'+s.id);store.set('last-stop',s.id)}
 function go(i,smooth=true){i=Math.max(0,Math.min(T.length-1,i));rail.scrollTo({left:i*rail.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});setCur(i)}
