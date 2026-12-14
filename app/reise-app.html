@@ -17,7 +17,9 @@
 :root[data-theme=light]{color-scheme:light;--bg:#f2efe9;--card:#fff;--card2:#f4f1ec;--ink:#1c1a17;--mut:#6b645b;--sea:#cfe2ea;--land:#ebe4d6;--hl:#f2d7a8;--line:#00000018;--ink2:#3a352f;--link:#b4470f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:10}
+.top .dots{flex-basis:100%;margin:0}
 .top h1{font-size:18px;font-weight:700;margin:0;flex:1}
 .top .ctr{font-size:13px;color:var(--mut)}
 button{font:inherit;color:inherit;border:0;background:var(--card2);border-radius:999px;min-height:40px;min-width:40px;padding:0 14px;cursor:pointer}
@@ -51,6 +53,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline
 .tabs button[aria-selected=true]{background:var(--acc);color:#fff}
 .tabs svg{width:20px;height:20px}
 .pane h3{margin:0 0 8px;font-size:17px}
+.pane h3.ph{display:flex;align-items:center;gap:8px}.ph .ic{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;flex:none}
 .pane ol,.pane ul{margin:0;padding-left:22px}
 .pane li{margin:4px 0}
 .pane a,.ovl .obody a:not(.btn){color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
@@ -95,7 +98,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .lb.fut{fill:var(--mut)}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
 .nav .mid{flex:1;text-align:center;font-size:14px}
-.nav>button{background:none;min-width:48px;min-height:48px;display:grid;place-items:center}
+.nav>button{background:none;width:56px;min-height:48px;padding:0;display:grid;place-items:center;flex:none}
 .ovl{position:fixed;inset:0;z-index:20;background:#000000a6;display:none;backdrop-filter:blur(2px)}
 .ovl.open{display:block}
 .ovl .sheet{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));top:calc(40px + env(safe-area-inset-top));max-width:600px;margin:0 auto;background:var(--bg);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px #0008}
@@ -126,7 +129,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .sc .cr{font-size:11px;color:var(--mut)!important;text-decoration:none!important}
 .og{position:relative;overflow:hidden}.ogbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;pointer-events:none}.og>*:not(.ogbg){position:relative}
 .orow.today{outline:2px solid var(--acc2)}
-.nav .mid b{display:block;font-size:16px}
+.nav .today{min-height:34px;padding:0 18px;font-size:13px;box-shadow:0 2px 10px #0006}
 .dots{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--mut);opacity:.4}
 .dots i.p{opacity:.8;background:var(--acc)}.dots i.on{opacity:1;background:var(--acc2);width:14px;border-radius:3px}
@@ -152,9 +155,9 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .step button{min-height:34px;min-width:34px;padding:0;font-size:18px}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}#rail{scroll-behavior:auto}}
 </style></head><body>
-<div class="top"><h1>Südamerika 2027</h1><span class="ctr" id="ctr"></span><button class="today" id="today">Heute</button></div>
+<div class="top"><h1>Südamerika 2027</h1><span class="ctr" id="ctr"></span><div class="dots" id="dots" aria-hidden="true"></div></div>
 <div id="rail" aria-live="polite"></div>
-<nav class="nav"><button id="prof" aria-label="Profil"><span class="av" id="av"></span></button><div class="mid" id="mid"></div><button id="list" aria-label="Übersicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
+<nav class="nav"><button id="prof" aria-label="Profil"><span class="av" id="av"></span></button><div class="mid"><button class="today" id="today">Heute</button></div><button id="list" aria-label="Übersicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
 <div id="ov" class="ovl" role="dialog" aria-label="Übersicht"></div>
 <div id="pf" class="ovl" role="dialog" aria-label="Profil"></div>
 <script>
@@ -209,7 +212,7 @@ const ICON={
 const sm=k=>ICON[k].replace('<svg','<svg width="16" height="16"');
 const TC={Anreise:['plane','#3b82f6'],Abreise:['plane','#3b82f6'],Reisetag:['bus','#3b82f6'],Aktiv:['hike','#f07b2c'],Tour:['compass','#e0457b'],Pause:['couch','#22a06b']};
 const TYP=Object.fromEntries(Object.entries(TC).map(([k,v])=>[k,v[0]]));
-const TABS=[['doc','Programm'],['camera','Sehenswürdigkeiten'],['bus','Busfahrt'],['bed','Unterkunft'],['cost','Kosten']];
+const TABS=[['doc','Programm'],['camera','Sehenswürdigkeiten'],['bus','Busfahrt'],['bed','Unterkunft'],['cost','Kosten'],['note','Notizen']];
 function art(land,seed){const [a,b]=COL[land];const cr=land=='Costa Rica';
  const hills=cr?'<path d="M0 150 Q80 120 160 140 T320 135 T480 140 V220 H0Z" fill="#0004"/><path d="M0 175 Q100 160 200 172 T400 168 T480 170 V220 H0Z" fill="#0006"/><path d="M380 120 q8-30 2-60 M382 64 q-20 0-34 12 M382 64 q22-4 36 8 M382 64 q-6-16-22-22 M382 64 q10-14 26-16" stroke="#0005" stroke-width="5" fill="none"/>'
  :`<path d="M0 150 L${60+seed%40} 95 L${130+seed%30} 135 L${210+seed%50} ${70+seed%30} L300 130 L${360+seed%40} 85 L480 140 V220 H0Z" fill="#0003"/><path d="M${200+seed%50} ${76+seed%30} l14 14 -10 -2 -8 8 -8 -8z" fill="#fff4"/><path d="M0 180 L90 150 L170 172 L260 140 L350 168 L480 150 V220 H0Z" fill="#0005"/>`;
@@ -225,7 +228,8 @@ function applyTheme(){const th=PROF.theme=='system'?(mq.matches?'light':'dark'):
 mq.addEventListener('change',applyTheme);applyTheme();
 const noBed=u=>!u||/Nachtbus|Tour|Camping|Refugio|Homestay/.test(u);
 function pane(i){const s=T[i],st=state[i],d=s.days[st.day];const t=TABS[st.tab][0];
- if(t=='doc')return `<h3>${esc(d.ort)}</h3><p style="margin:0 0 8px">${esc(d.prog)}</p>${actUrl(d)?`<p style="margin:0 0 8px">${ext(actUrl(d),'Offizielle Buchungsseite')}</p>`:''}${d.no?`<p class="mut" style="margin:0">Tipp: ${esc(d.no)}</p>`:''}<h3 style="margin-top:18px">${sm('food')} Regionales Essen</h3><div class="chips">${s.food.split(/,\s*(?![^()]*\))/).map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`;
+ if(t=='note')return `<h3>Notizen zu ${esc(s.n)}</h3><textarea data-i="${i}" placeholder="Eigene Notizen zu ${esc(s.n)} …">${esc(store.get('note-'+s.id)||'')}</textarea><p class="mut" style="margin:6px 0 0">Wird automatisch auf diesem Gerät gespeichert.</p>`;
+ if(t=='doc'){const c=TC[d.typ]||TC.Aktiv;return `<h3 class="ph"><span class="ic" style="background:${c[1]}" title="${esc(d.typ)}">${sm(c[0])}</span>${esc(d.ort)}</h3><p style="margin:0 0 8px">${esc(d.prog)}</p>${actUrl(d)?`<p style="margin:0 0 8px">${ext(actUrl(d),'Offizielle Buchungsseite')}</p>`:''}${d.no?`<p class="mut" style="margin:0">Tipp: ${esc(d.no)}</p>`:''}<h3 style="margin-top:18px">${sm('food')} Regionales Essen</h3><div class="chips">${s.food.split(/,\s*(?![^()]*\))/).map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`}
  if(t=='camera')return `<h3>Sehenswürdigkeiten & Geheimtipps</h3><ol>${s.sights.map(x=>`<li>${ext(gmaps(sightQ(x,i)),esc(x))}</li>`).join('')}</ol><p class="mut" style="margin:8px 0 0">Tippen öffnet den Ort in Google Maps.</p>`;
  if(t=='bus'){const legs=s.days.filter(x=>x.strecke);return `<h3>Busfahrten</h3>`+(legs.length?legs.map(x=>`<div class="leg"><b>${esc(x.strecke)}</b><span class="mut">${esc(fmt(x.date))}</span><dl class="kv"><dt>Dauer</dt><dd>${x.dauer?esc(String(x.dauer).replace('.',','))+' h':'–'}</dd><dt>Preis p.P.</dt><dd>${x.tr?eur(x.tr):'im Tourpreis'}</dd><dt>Unternehmen</dt><dd>${x.firma?linkBus(x.firma,x.strecke):'–'}</dd></dl></div>`).join(''):'<p class="mut">Hier steht keine Busfahrt an.</p>')+(legs.some(x=>/\*<\/sup>/.test(linkBus(x.firma||'')))?'<p class="mut" style="margin:8px 0 0">* Firma ohne eigene Website, der Link führt zur Buchungsseite bei Busbud. Firmen ohne Link verkaufen nur am Terminal.</p>':'')}
  if(t=='bed'){const nights=s.days.filter(x=>!noBed(x.unt));const g=[];s.days.forEach(x=>{const k=x.unt||'–';const o=g.find(y=>y.k==k);if(o){o.n++;o.e+=x.ue||0}else g.push({k,n:1,e:x.ue||0})});
@@ -244,7 +248,6 @@ function card(i){const s=T[i],st=state[i];
  return `<div class="inner">
  <section class="hero">${IMG[s.id]?`<img class="bgart" src="${IMG[s.id]}" alt="">`:art(s.land,i*37)}<div class="hc">${head(i)}</div></section>
  <section class="box"><div class="tabs" role="tablist">${TABS.map(([k,l],j)=>`<button role="tab" aria-label="${l}" title="${l}" aria-selected="${j==st.tab}" data-i="${i}" data-t="${j}">${ICON[k]}</button>`).join('')}</div><div class="pane">${pane(i)}</div></section>
- <section class="box"><p class="sec">${ICON.note}Notizen</p><textarea data-i="${i}" placeholder="Eigene Notizen zu ${esc(s.n)} …">${esc(store.get('note-'+s.id)||'')}</textarea></section>
  <section class="box"><p class="sec">${ICON.pin.replace(/26/g,'20')}Aktueller Punkt auf der Karte</p><div class="mapslot" id="ms${i}"></div></section>
  </div>`}
 const rail=document.getElementById('rail');
@@ -305,9 +308,9 @@ const pup=e=>{PT.delete(e.pointerId);if(PT.size<2)lastD=0;if(e.type=='pointerup'
 map.addEventListener('pointerup',pup);map.addEventListener('pointercancel',pup);
 // ---- nav
 let cur=0;
-const ctr=document.getElementById('ctr'),mid=document.getElementById('mid');
+const ctr=document.getElementById('ctr'),dotsEl=document.getElementById('dots');
 function setCur(i){cur=i;placeMap(i);const s=T[i];ctr.textContent=`Ort ${i+1}/${T.length}`;
- mid.innerHTML=`<b>${esc(s.n)}</b><div class="dots">${T.map((_,j)=>`<i class="${j==i?'on':j<i?'p':''}"></i>`).join('')}</div>`;
+ dotsEl.innerHTML=T.map((_,j)=>`<i class="${j==i?'on':j<i?'p':''}"></i>`).join('');
  if(location.hash.slice(1)!=s.id)history.replaceState(null,'','#'+s.id);store.set('last-stop',s.id)}
 function go(i,smooth=true){i=Math.max(0,Math.min(T.length-1,i));rail.scrollTo({left:i*rail.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});setCur(i)}
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6){const i=+e.target.dataset.i;if(i!=cur)setCur(i)}},{root:rail,threshold:[.6]});

@@ -17,7 +17,9 @@
 :root[data-theme=light]{color-scheme:light;--bg:#f2efe9;--card:#fff;--card2:#f4f1ec;--ink:#1c1a17;--mut:#6b645b;--sea:#cfe2ea;--land:#ebe4d6;--hl:#f2d7a8;--line:#00000018;--ink2:#3a352f;--link:#b4470f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:10}
+.top .dots{flex-basis:100%;margin:0}
 .top h1{font-size:18px;font-weight:700;margin:0;flex:1}
 .top .ctr{font-size:13px;color:var(--mut)}
 button{font:inherit;color:inherit;border:0;background:var(--card2);border-radius:999px;min-height:40px;min-width:40px;padding:0 14px;cursor:pointer}
@@ -51,6 +53,7 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline
 .tabs button[aria-selected=true]{background:var(--acc);color:#fff}
 .tabs svg{width:20px;height:20px}
 .pane h3{margin:0 0 8px;font-size:17px}
+.pane h3.ph{display:flex;align-items:center;gap:8px}.ph .ic{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;flex:none}
 .pane ol,.pane ul{margin:0;padding-left:22px}
 .pane li{margin:4px 0}
 .pane a,.ovl .obody a:not(.btn){color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
@@ -95,7 +98,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .lb.fut{fill:var(--mut)}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
 .nav .mid{flex:1;text-align:center;font-size:14px}
-.nav>button{background:none;min-width:48px;min-height:48px;display:grid;place-items:center}
+.nav>button{background:none;width:56px;min-height:48px;padding:0;display:grid;place-items:center;flex:none}
 .ovl{position:fixed;inset:0;z-index:20;background:#000000a6;display:none;backdrop-filter:blur(2px)}
 .ovl.open{display:block}
 .ovl .sheet{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));top:calc(40px + env(safe-area-inset-top));max-width:600px;margin:0 auto;background:var(--bg);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px #0008}
@@ -126,7 +129,7 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .sc .cr{font-size:11px;color:var(--mut)!important;text-decoration:none!important}
 .og{position:relative;overflow:hidden}.ogbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;pointer-events:none}.og>*:not(.ogbg){position:relative}
 .orow.today{outline:2px solid var(--acc2)}
-.nav .mid b{display:block;font-size:16px}
+.nav .today{min-height:34px;padding:0 18px;font-size:13px;box-shadow:0 2px 10px #0006}
 .dots{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--mut);opacity:.4}
 .dots i.p{opacity:.8;background:var(--acc)}.dots i.on{opacity:1;background:var(--acc2);width:14px;border-radius:3px}
@@ -152,9 +155,9 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .step button{min-height:34px;min-width:34px;padding:0;font-size:18px}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}#rail{scroll-behavior:auto}}
 </style></head><body>
-<div class="top"><h1>Südamerika 2027</h1><span class="ctr" id="ctr"></span><button class="today" id="today">Heute</button></div>
+<div class="top"><h1>Südamerika 2027</h1><span class="ctr" id="ctr"></span><div class="dots" id="dots" aria-hidden="true"></div></div>
 <div id="rail" aria-live="polite"></div>
-<nav class="nav"><button id="prof" aria-label="Profil"><span class="av" id="av"></span></button><div class="mid" id="mid"></div><button id="list" aria-label="Übersicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
+<nav class="nav"><button id="prof" aria-label="Profil"><span class="av" id="av"></span></button><div class="mid"><button class="today" id="today">Heute</button></div><button id="list" aria-label="Übersicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
 <div id="ov" class="ovl" role="dialog" aria-label="Übersicht"></div>
 <div id="pf" class="ovl" role="dialog" aria-label="Profil"></div>
 <script>

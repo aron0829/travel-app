@@ -49,7 +49,7 @@ const ICON={
 const sm=k=>ICON[k].replace('<svg','<svg width="16" height="16"');
 const TC={Anreise:['plane','#3b82f6'],Abreise:['plane','#3b82f6'],Reisetag:['bus','#3b82f6'],Aktiv:['hike','#f07b2c'],Tour:['compass','#e0457b'],Pause:['couch','#22a06b']};
 const TYP=Object.fromEntries(Object.entries(TC).map(([k,v])=>[k,v[0]]));
-const TABS=[['doc','Programm'],['camera','Sehenswürdigkeiten'],['bus','Busfahrt'],['bed','Unterkunft'],['cost','Kosten']];
+const TABS=[['doc','Programm'],['camera','Sehenswürdigkeiten'],['bus','Busfahrt'],['bed','Unterkunft'],['cost','Kosten'],['note','Notizen']];
 function art(land,seed){const [a,b]=COL[land];const cr=land=='Costa Rica';
  const hills=cr?'<path d="M0 150 Q80 120 160 140 T320 135 T480 140 V220 H0Z" fill="#0004"/><path d="M0 175 Q100 160 200 172 T400 168 T480 170 V220 H0Z" fill="#0006"/><path d="M380 120 q8-30 2-60 M382 64 q-20 0-34 12 M382 64 q22-4 36 8 M382 64 q-6-16-22-22 M382 64 q10-14 26-16" stroke="#0005" stroke-width="5" fill="none"/>'
  :`<path d="M0 150 L${60+seed%40} 95 L${130+seed%30} 135 L${210+seed%50} ${70+seed%30} L300 130 L${360+seed%40} 85 L480 140 V220 H0Z" fill="#0003"/><path d="M${200+seed%50} ${76+seed%30} l14 14 -10 -2 -8 8 -8 -8z" fill="#fff4"/><path d="M0 180 L90 150 L170 172 L260 140 L350 168 L480 150 V220 H0Z" fill="#0005"/>`;
@@ -65,7 +65,8 @@ function applyTheme(){const th=PROF.theme=='system'?(mq.matches?'light':'dark'):
 mq.addEventListener('change',applyTheme);applyTheme();
 const noBed=u=>!u||/Nachtbus|Tour|Camping|Refugio|Homestay/.test(u);
 function pane(i){const s=T[i],st=state[i],d=s.days[st.day];const t=TABS[st.tab][0];
- if(t=='doc')return `<h3>${esc(d.ort)}</h3><p style="margin:0 0 8px">${esc(d.prog)}</p>${actUrl(d)?`<p style="margin:0 0 8px">${ext(actUrl(d),'Offizielle Buchungsseite')}</p>`:''}${d.no?`<p class="mut" style="margin:0">Tipp: ${esc(d.no)}</p>`:''}<h3 style="margin-top:18px">${sm('food')} Regionales Essen</h3><div class="chips">${s.food.split(/,\s*(?![^()]*\))/).map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`;
+ if(t=='note')return `<h3>Notizen zu ${esc(s.n)}</h3><textarea data-i="${i}" placeholder="Eigene Notizen zu ${esc(s.n)} …">${esc(store.get('note-'+s.id)||'')}</textarea><p class="mut" style="margin:6px 0 0">Wird automatisch auf diesem Gerät gespeichert.</p>`;
+ if(t=='doc'){const c=TC[d.typ]||TC.Aktiv;return `<h3 class="ph"><span class="ic" style="background:${c[1]}" title="${esc(d.typ)}">${sm(c[0])}</span>${esc(d.ort)}</h3><p style="margin:0 0 8px">${esc(d.prog)}</p>${actUrl(d)?`<p style="margin:0 0 8px">${ext(actUrl(d),'Offizielle Buchungsseite')}</p>`:''}${d.no?`<p class="mut" style="margin:0">Tipp: ${esc(d.no)}</p>`:''}<h3 style="margin-top:18px">${sm('food')} Regionales Essen</h3><div class="chips">${s.food.split(/,\s*(?![^()]*\))/).map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`}
  if(t=='camera')return `<h3>Sehenswürdigkeiten & Geheimtipps</h3><ol>${s.sights.map(x=>`<li>${ext(gmaps(sightQ(x,i)),esc(x))}</li>`).join('')}</ol><p class="mut" style="margin:8px 0 0">Tippen öffnet den Ort in Google Maps.</p>`;
  if(t=='bus'){const legs=s.days.filter(x=>x.strecke);return `<h3>Busfahrten</h3>`+(legs.length?legs.map(x=>`<div class="leg"><b>${esc(x.strecke)}</b><span class="mut">${esc(fmt(x.date))}</span><dl class="kv"><dt>Dauer</dt><dd>${x.dauer?esc(String(x.dauer).replace('.',','))+' h':'–'}</dd><dt>Preis p.P.</dt><dd>${x.tr?eur(x.tr):'im Tourpreis'}</dd><dt>Unternehmen</dt><dd>${x.firma?linkBus(x.firma,x.strecke):'–'}</dd></dl></div>`).join(''):'<p class="mut">Hier steht keine Busfahrt an.</p>')+(legs.some(x=>/\*<\/sup>/.test(linkBus(x.firma||'')))?'<p class="mut" style="margin:8px 0 0">* Firma ohne eigene Website, der Link führt zur Buchungsseite bei Busbud. Firmen ohne Link verkaufen nur am Terminal.</p>':'')}
  if(t=='bed'){const nights=s.days.filter(x=>!noBed(x.unt));const g=[];s.days.forEach(x=>{const k=x.unt||'–';const o=g.find(y=>y.k==k);if(o){o.n++;o.e+=x.ue||0}else g.push({k,n:1,e:x.ue||0})});
@@ -84,7 +85,6 @@ function card(i){const s=T[i],st=state[i];
  return `<div class="inner">
  <section class="hero">${IMG[s.id]?`<img class="bgart" src="${IMG[s.id]}" alt="">`:art(s.land,i*37)}<div class="hc">${head(i)}</div></section>
  <section class="box"><div class="tabs" role="tablist">${TABS.map(([k,l],j)=>`<button role="tab" aria-label="${l}" title="${l}" aria-selected="${j==st.tab}" data-i="${i}" data-t="${j}">${ICON[k]}</button>`).join('')}</div><div class="pane">${pane(i)}</div></section>
- <section class="box"><p class="sec">${ICON.note}Notizen</p><textarea data-i="${i}" placeholder="Eigene Notizen zu ${esc(s.n)} …">${esc(store.get('note-'+s.id)||'')}</textarea></section>
  <section class="box"><p class="sec">${ICON.pin.replace(/26/g,'20')}Aktueller Punkt auf der Karte</p><div class="mapslot" id="ms${i}"></div></section>
  </div>`}
 const rail=document.getElementById('rail');
@@ -145,9 +145,9 @@ const pup=e=>{PT.delete(e.pointerId);if(PT.size<2)lastD=0;if(e.type=='pointerup'
 map.addEventListener('pointerup',pup);map.addEventListener('pointercancel',pup);
 // ---- nav
 let cur=0;
-const ctr=document.getElementById('ctr'),mid=document.getElementById('mid');
+const ctr=document.getElementById('ctr'),dotsEl=document.getElementById('dots');
 function setCur(i){cur=i;placeMap(i);const s=T[i];ctr.textContent=`Ort ${i+1}/${T.length}`;
- mid.innerHTML=`<b>${esc(s.n)}</b><div class="dots">${T.map((_,j)=>`<i class="${j==i?'on':j<i?'p':''}"></i>`).join('')}</div>`;
+ dotsEl.innerHTML=T.map((_,j)=>`<i class="${j==i?'on':j<i?'p':''}"></i>`).join('');
  if(location.hash.slice(1)!=s.id)history.replaceState(null,'','#'+s.id);store.set('last-stop',s.id)}
 function go(i,smooth=true){i=Math.max(0,Math.min(T.length-1,i));rail.scrollTo({left:i*rail.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});setCur(i)}
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6){const i=+e.target.dataset.i;if(i!=cur)setCur(i)}},{root:rail,threshold:[.6]});
