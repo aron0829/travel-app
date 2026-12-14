@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reiseroute Südamerika 2027</title>
+<meta name="claude:search" content="Interaktive Karte einer Rucksackreise durch Bolivien und Peru mit Abschluss in Costa Rica. Die Route ist als Linie zwischen nummerierten Stopps eingezeichnet, mit Busfahrten, Jeep-Touren und Flug in unterschiedlichen Linienarten. Man kann zwischen Gesamtansicht, Bolivien und Peru sowie Costa Rica wechseln und auf Stopps klicken. Ähnlich einer Reiseroutenkarte oder einem Itinerary-Plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf7ef,#0d1417);--ink:light-dark(#1d1a16,#efe9df);--mut:light-dark(#6a6156,#a59c90);--sea:light-dark(#bcd9e6,#0b2733);--land:light-dark(#efe4cc,#26302f);--hl:light-dark(#f4cf86,#4f4630);--edge:light-dark(#fff,#0d1417);--route:#d6246e;--trip:light-dark(#2c6e49,#6fcf97);--fly:light-dark(#1f5f8b,#7cc4ee);--aron:light-dark(#7a7368,#9a9184);--card:light-dark(#fff,#151e21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:0 auto;padding:22px 16px 10px}
+h1{font:800 clamp(28px,4.4vw,46px)/1.05 Archivo,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+.figs{display:flex;flex-wrap:wrap;gap:8px 26px;margin:0;color:var(--mut)}
+.figs b{display:block;font:700 26px/1.1 Archivo,sans-serif;color:var(--route)}
+main{max-width:1240px;margin:0 auto;padding:0 16px 28px;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:18px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--sea);border-radius:14px;overflow:hidden;height:min(78vh,760px);min-height:420px}
+svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.views{position:absolute;top:10px;left:10px;display:flex;flex-wrap:wrap;gap:6px}
+button{font:600 14px Inter,sans-serif;border:0;border-radius:999px;padding:0 14px;min-height:40px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 1px 4px #0003}
+button[aria-pressed=true]{background:var(--route);color:#fff}
+button:focus-visible{outline:3px solid var(--fly);outline-offset:2px}
+.key{position:absolute;bottom:10px;left:10px;right:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;background:color-mix(in srgb,var(--card) 88%,transparent);padding:6px 12px;border-radius:10px;width:fit-content}
+.key i{display:inline-block;width:26px;height:0;border-top:3px solid var(--route);vertical-align:middle;margin-right:6px}
+.key .t i{border-top:3px dashed var(--trip)}.key .f i{border-top:3px dotted var(--fly)}.key .a i{border-top:2px dashed var(--aron)}
+.c{fill:var(--land);stroke:var(--edge);stroke-width:.6;vector-effect:non-scaling-stroke}
+.c.h{fill:var(--hl)}
+.seg{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.bus{stroke:var(--route);stroke-width:3}.tour{stroke:var(--trip);stroke-width:2.6;stroke-dasharray:6 5}.flug{stroke:var(--fly);stroke-width:2.6;stroke-dasharray:1 7}.aron{stroke:var(--aron);stroke-width:2;stroke-dasharray:5 5}
+.cn{font:600 13px Archivo,sans-serif;fill:var(--mut);opacity:.75;pointer-events:none;text-anchor:middle}
+.st circle{fill:var(--card);stroke:var(--route);vector-effect:non-scaling-stroke;stroke-width:2.5;cursor:pointer}
+.st.sub circle{stroke:var(--trip)}.st.x circle{stroke:var(--aron)}
+.st text{font-family:Archivo,sans-serif;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-linejoin:round;pointer-events:none}
+.st .num{fill:var(--route);stroke:none;text-anchor:middle;dominant-baseline:central}
+.st.on circle{fill:var(--route)}.st.on .num{fill:#fff}
+ol{list-style:none;margin:0;padding:0;max-height:min(78vh,760px);overflow:auto;border-radius:14px;background:var(--card)}
+@media(max-width:900px){ol{max-height:none}}
+li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 10px;padding:10px 14px;border-bottom:1px solid color-mix(in srgb,var(--mut) 20%,transparent);cursor:pointer}
+li:hover,li.on{background:color-mix(in srgb,var(--route) 10%,transparent)}
+li .n{grid-row:span 3;width:30px;height:30px;border-radius:50%;border:2px solid var(--route);color:var(--route);font:700 14px/26px Archivo,sans-serif;text-align:center}
+li.sub .n{border-color:var(--trip);color:var(--trip)}li.x .n{border-color:var(--aron);color:var(--aron)}
+li strong{font:700 17px/1.2 Archivo,sans-serif}
+li span{font-size:14px;color:var(--mut)}
+li em{font-style:normal;font-size:13px;color:var(--route)}
+.note{max-width:1240px;margin:0 auto;padding:0 16px 30px;font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body>
+<header>
+<h1>54 Tage von Santa Cruz bis an den Strand von Costa Rica</h1>
+<div class="figs"><div><b>3</b>Länder</div><div><b>23</b>Stopps</div><div><b>≈ 95 h</b>im Bus</div><div><b>1</b>Flug Lima → San José</div></div>
+</header>
+<main>
+<div class="mapbox">
+<svg id="map" role="img" aria-label="Karte der Reiseroute"></svg>
+<div class="views">
+<button data-v="andes" aria-pressed="true">Bolivien & Peru</button>
+<button data-v="all" aria-pressed="false">Ganze Reise</button>
+<button data-v="cr" aria-pressed="false">Costa Rica</button>
+</div>
+<div class="key"><span><i></i>Bus</span><span class="t"><i></i>Jeep-Tour, Trek & Touren</span><span class="f"><i></i>Flug</span><span class="a"><i></i>Aron allein weiter</span></div>
+</div>
+<ol id="list"></ol>
+</main>
+<p class="note">Stand: Plan vom 13.12.2026. Ziehen und Mausrad bzw. zwei Finger zum Verschieben und Zoomen; ein Klick auf einen Stopp zoomt hinein.</p>
+<script>
+{
+const G=__GEO__;
+const SEG=[["sc","sucre","bus"],["sucre","potosi","bus"],["potosi","uyuni","bus"],["uyuni","inca","tour"],["inca","colorada","tour"],["colorada","geysir","tour"],["geysir","uyuni","tour"],["uyuni","oruro","bus"],["oruro","sajama","bus"],["sajama","lapaz","bus"],["lapaz","copa","bus"],["copa","cusco","bus"],["cusco","lares","bus"],["lares","olla","tour"],["olla","cusco","bus"],["cusco","areq","bus"],["areq","colca","tour"],["colca","areq","tour"],["areq","huaca","bus"],["huaca","paracas","tour"],["paracas","huaca","tour"],["huaca","lima","bus"],["lima","sj","flug"],["sj","ma","bus"],["ma","uvita","bus"],["uvita","sj","bus"],["sj","mga","aron"]];
+const LAB={sc:[-1,-1.1],sucre:[1,0],potosi:[1,.6],uyuni:[1,.5],inca:[-1,-.6],colorada:[-1,0],geysir:[1,.6],oruro:[1,0],sajama:[-1,0],lapaz:[1,-.3],copa:[-1,-.7],cusco:[1,.3],lares:[1,-.6],olla:[-1,.2],areq:[1,.3],colca:[-1,.2],huaca:[1,.4],paracas:[-1,.5],lima:[1,-.2],sj:[1,-.5],ma:[-1,0],uvita:[1,.6],mga:[-1,0]};
+const HL=["Bolivia","Peru","Costa Rica"];
+const CN={Bolivia:"BOLIVIEN",Peru:"PERU","Costa Rica":"COSTA RICA",Chile:"CHILE",Brazil:"BRASILIEN",Argentina:"ARGENTINIEN",Colombia:"KOLUMBIEN",Ecuador:"ECUADOR",Paraguay:"PARAGUAY",Nicaragua:"NICARAGUA",Panama:"PANAMA",Venezuela:"VENEZUELA",Honduras:"HONDURAS"};
+const CNP={Bolivia:[760,950],Peru:[525,805],"Costa Rica":[230,170],Chile:[640,1200],Brazil:[880,760],Argentina:[860,1220],Colombia:[420,420],Ecuador:[300,560],Paraguay:[930,1150],Nicaragua:[170,60],Panama:[330,250],Venezuela:[700,250],Honduras:[150,12]};
+const VIEWS={andes:[380,790,480,400],all:[60,20,880,1210],cr:[90,50,190,170]};
+const svg=document.getElementById('map'),list=document.getElementById('list');
+const S={};G.stops.forEach((s,i)=>{s.i=i+1;S[s.id]=s});
+const NS='http://www.w3.org/2000/svg';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let vb=VIEWS.andes.slice(),sel=null;
+const curve=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,o=Math.min(L*.18,a.id=='lima'?120:14);const mx=(a.x+b.x)/2-dy/L*o,my=(a.y+b.y)/2+dx/L*o;return `M${a.x},${a.y}Q${mx},${my} ${b.x},${b.y}`};
+svg.innerHTML=G.countries.map(c=>`<path class="c${HL.includes(c.n)?' h':''}" d="${c.d}"/>`).join('')+
+'<g id="cn"></g>'+SEG.map(([a,b,m])=>`<path class="seg ${m}" d="${curve(S[a],S[b])}"/>`).join('')+'<g id="st"></g>';
+const gst=svg.querySelector('#st'),gcn=svg.querySelector('#cn');
+function draw(){
+  svg.setAttribute('viewBox',vb.join(' '));
+  const k=vb[2]/(svg.clientWidth||800);
+  gcn.innerHTML=Object.entries(CN).map(([n,l])=>`<text class="cn" x="${CNP[n][0]}" y="${CNP[n][1]}" style="font-size:${13*k}px">${l}</text>`).join('');
+  const r=11*k,fs=13*k,sw=3*k;
+  gst.innerHTML=G.stops.map(s=>{const [lx,ly]=LAB[s.id]||[1,0];const cls='st'+(s.main?'':(s.id=='mga'?' x':' sub'))+(sel==s.id?' on':'');const rr=s.main?r:r*.85;
+    return `<g class="${cls}" data-id="${s.id}"><circle cx="${s.x}" cy="${s.y}" r="${rr}"/><text class="num" x="${s.x}" y="${s.y}" style="font-size:${fs*.85}px">${s.i}</text><text x="${s.x+lx*(rr+4*k)}" y="${s.y+ly*rr*1.4+fs*.35}" text-anchor="${lx<0?'end':'start'}" style="font-size:${s.main?fs:fs*.88}px;stroke-width:${sw}px">${esc(s.n)}</text></g>`}).join('');
+}
+list.innerHTML=G.stops.map(s=>`<li class="${s.main?'':(s.id=='mga'?'x':'sub')}" data-id="${s.id}"><div class="n">${s.i}</div><strong>${esc(s.n)}</strong><em>${esc(s.d)}</em><span>${esc(s.t)}</span></li>`).join('');
+let anim=null;
+function fly(to){cancelAnimationFrame(anim);const from=vb.slice(),t0=performance.now(),D=matchMedia('(prefers-reduced-motion: reduce)').matches?0:650;
+  const step=t=>{const p=D?Math.min(1,(t-t0)/D):1,e=p<.5?2*p*p:1-((-2*p+2)**2)/2;vb=from.map((v,i)=>v+(to[i]-v)*e);draw();if(p<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function fit(v){const w=svg.clientWidth||800,h=svg.clientHeight||600,[x,y,W,H]=v;const a=w/h;let nw=W,nh=H;if(W/H<a)nw=H*a;else nh=W/a;return[x-(nw-W)/2,y-(nh-H)/2,nw,nh]}
+function setView(n){document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==n));fly(fit(VIEWS[n]))}
+function pick(id,zoom){sel=id;document.querySelectorAll('li').forEach(l=>l.classList.toggle('on',l.dataset.id==id));const s=S[id];
+  if(zoom){const w=Math.min(vb[2],id=='sj'||id=='ma'||id=='mga'?120:160);const h=w*vb[3]/vb[2];fly([s.x-w/2,s.y-h/2,w,h]);document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',false))}else draw();
+  const li=list.querySelector(`li[data-id="${id}"]`);if(li&&!zoom)li.scrollIntoView({block:'nearest'})}
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
+list.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(li.dataset.id,true)});
+svg.addEventListener('click',e=>{const g=e.target.closest('.st');if(g&&!moved)pick(g.dataset.id,false)});
+const pt=e=>{const r=svg.getBoundingClientRect();return[vb[0]+(e.clientX-r.left)/r.width*vb[2],vb[1]+(e.clientY-r.top)/r.height*vb[3]]};
+svg.addEventListener('wheel',e=>{e.preventDefault();cancelAnimationFrame(anim);const [px,py]=pt(e),f=Math.exp(e.deltaY*.0015),nw=Math.min(1400,Math.max(40,vb[2]*f)),s=nw/vb[2];vb=[px-(px-vb[0])*s,py-(py-vb[1])*s,nw,vb[3]*s];draw()},{passive:false});
+const P=new Map();let moved=false,last=null;
+svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);moved=false;cancelAnimationFrame(anim)});
+svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const r=svg.getBoundingClientRect(),old=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size==1){const dx=(e.clientX-old[0])/r.width*vb[2],dy=(e.clientY-old[1])/r.height*vb[3];if(Math.abs(dx)+Math.abs(dy)>0){moved=true;vb[0]-=dx;vb[1]-=dy;draw()}}
+  else if(P.size==2){const [a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last){const s=last/d,cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2,px=vb[0]+(cx-r.left)/r.width*vb[2],py=vb[1]+(cy-r.top)/r.height*vb[3];vb=[px-(px-vb[0])*s,py-(py-vb[1])*s,vb[2]*s,vb[3]*s];moved=true;draw()}last=d}});
+const up=e=>{P.delete(e.pointerId);if(P.size<2)last=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+const ro=new ResizeObserver(()=>{vb=fit(vb);draw()});ro.observe(svg);
+vb=fit(VIEWS.andes);draw();
+}
+</script></body></html>
