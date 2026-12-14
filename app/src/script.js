@@ -22,7 +22,7 @@ const ACT=[[/Güembé/,'https://www.biocentroguembe.com'],[/Teleférico/,'https:
 const actUrl=d=>{const m=ACT.find(([r])=>r.test(d.prog));return m?m[1]:null};
 const actLink=(d,txt)=>{const u=actUrl(d);return u?ext(u,txt):txt};
 const gmaps=(q)=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
-const booking=(i,a,b)=>'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(CITY[T[i].id])+'&checkin='+a+'&checkout='+b+'&group_adults=2&no_rooms=1';
+const booking=(i,a,b)=>'https://www.booking.com/searchresults.html?ss='+encodeURIComponent(CITY[T[i].id])+'&checkin='+a+'&checkout='+b+'&group_adults='+PROF.travelers+'&no_rooms=1';
 const busRe=new RegExp('(?<![\\wÀ-ÿ])('+BUSN.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\wÀ-ÿ])','g');
 const linkBus=(txt,strecke)=>esc(txt).replace(busRe,m=>BUS[m]?ext(BUS[m],m)+(OWN.has(m)?'':'<sup class="mut">*</sup>'):m);
 const sightQ=(x,i)=>x.replace(/^Geheimtipp:\s*/,'').replace(/^Heiliges Tal:\s*/,'').split(/ – | \(|, mit | \+ /)[0]+', '+CITY[T[i].id];
@@ -56,6 +56,13 @@ function art(land,seed){const [a,b]=COL[land];const cr=land=='Costa Rica';
  return `<svg class="bgart" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g${seed}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs><rect width="480" height="220" fill="url(#g${seed})"/><circle cx="${380-seed%200}" cy="55" r="26" fill="#ffffff2a"/>${hills}</svg>`}
 const state=T.map(()=>({day:0,tab:0}));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// ---- Profil
+const TRIP={id:'suedamerika-2027',name:'Südamerika 2027',from:T[0].a,to:T[T.length-1].b};
+const PROF=Object.assign({v:1,name:'',travelers:2,theme:'system',start:'today',trips:[TRIP],activeTrip:TRIP.id},(()=>{try{return JSON.parse(store.get('profile')||'{}')}catch(e){return{}}})());
+const saveProf=()=>store.set('profile',JSON.stringify(PROF));
+const mq=matchMedia('(prefers-color-scheme: light)');
+function applyTheme(){const th=PROF.theme=='system'?(mq.matches?'light':'dark'):PROF.theme;document.documentElement.dataset.theme=th;document.querySelector('meta[name=theme-color]').content=th=='light'?'#f2efe9':'#151515'}
+mq.addEventListener('change',applyTheme);applyTheme();
 const noBed=u=>!u||/Nachtbus|Tour|Camping|Refugio|Homestay/.test(u);
 function pane(i){const s=T[i],st=state[i],d=s.days[st.day];const t=TABS[st.tab][0];
  if(t=='doc')return `<h3>${esc(d.ort)}</h3><p style="margin:0 0 8px">${esc(d.prog)}</p>${actUrl(d)?`<p style="margin:0 0 8px">${ext(actUrl(d),'Offizielle Buchungsseite')}</p>`:''}${d.no?`<p class="mut" style="margin:0">Tipp: ${esc(d.no)}</p>`:''}<h3 style="margin-top:18px">${sm('food')} Regionales Essen</h3><div class="chips">${s.food.split(/,\s*(?![^()]*\))/).map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`;
@@ -93,7 +100,7 @@ rail.addEventListener('input',e=>{const t=e.target;if(t.tagName=='TEXTAREA')stor
 const NS='http://www.w3.org/2000/svg';
 const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0';
 const map=document.createElementNS(NS,'svg');wrap.appendChild(map);
-const zb=document.createElement('div');zb.className='mz';zb.innerHTML='<button aria-label="Hineinzoomen" data-z="0.7">+</button><button aria-label="Herauszoomen" data-z="1.43">−</button>';wrap.appendChild(zb);
+const zb=document.createElement('div');zb.className='mz';zb.innerHTML='<button aria-label="Hineinzoomen" data-z="0.7">+</button><button aria-label="Herauszoomen" data-z="1.43">−</button><button aria-label="Ganz Mittel- und Südamerika zeigen" title="Gesamtkarte" data-fit="1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>';wrap.appendChild(zb);
 const HL=["Bolivia","Peru","Costa Rica"];
 const base=G.countries.map(c=>`<path class="c${HL.includes(c.n)?' h':''}" d="${c.d}"/>`).join('');
 const curve=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,o=Math.min(L*.18,L>300?120:14);return `M${a.x},${a.y}Q${(a.x+b.x)/2-dy/L*o},${(a.y+b.y)/2+dx/L*o} ${b.x},${b.y}`};
@@ -101,10 +108,20 @@ const stopOf=j=>T.findIndex(s=>{const [a,b]=RANGE[s.id];return j>=a&&j<=b});
 let mvb=[0,0,100,100],mi=0;
 function drawMap(){const [s0,s1]=RANGE[T[mi].id];const pts=SEQ.map(id=>P[id]);const w=mvb[2],h=mvb[3];const k=w/(map.clientWidth||300);
  let segs='';for(let j=0;j<SEQ.length-1;j++){const c=j+1<=s0?'past':(j>=s0&&j+1<=s1?'now':'fut');segs+=`<path class="sg ${c}" d="${curve(pts[j],pts[j+1])}"/>`}
- const seen=new Set();let dots='',labels='';
+ const seen=new Set();let dots='';const cand=[];
  SEQ.forEach((id,j)=>{if(seen.has(id)&&!(j>=s0&&j<=s1))return;seen.add(id);const p=P[id];const c=j>=s0&&j<=s1?'now':(j<s0?'past':'fut');const si=stopOf(j);
   dots+=`<g class="hit" data-s="${si}"><circle cx="${p.x}" cy="${p.y}" r="${14*k}" fill="transparent"/><circle class="pt ${c}" cx="${p.x}" cy="${p.y}" r="${(c=='now'?7:5)*k}"/></g>`;
-  if(p.x>mvb[0]-20*k&&p.x<mvb[0]+w&&p.y>mvb[1]&&p.y<mvb[1]+h+10*k)labels+=`<text class="lb ${c=='fut'?'fut':''}" x="${p.x+9*k}" y="${p.y+5*k}" style="font-size:${(c=='now'?17:14)*k}px;stroke-width:${3.5*k}px">${esc(NAMES[id])}</text>`});
+  if(p.x>mvb[0]-200*k&&p.x<mvb[0]+w+200*k&&p.y>mvb[1]-20*k&&p.y<mvb[1]+h+20*k)cand.push({id,p,c,pri:c=='now'?0:p.main?1:2,j})});
+ // Namen nur zeigen, wenn sie sich mit keinem anderen Namen überschneiden: der aktuelle Ort zuerst,
+ // dann Hauptorte, dann der Rest. Beim Hineinzoomen werden die Abstände größer und mehr Namen passen.
+ cand.sort((a,b)=>a.pri-b.pri||a.j-b.j);
+ const box=[],gap=3*k,dr=6*k,dotB=cand.map(q=>[q.p.x-dr,q.p.y-dr,q.p.x+dr,q.p.y+dr,q.id]);let labels='';
+ for(const q of cand){const fs=(q.c=='now'?17:14)*k,tw=NAMES[q.id].length*fs*.56,y0=q.p.y-fs*.72+5*k,y1=y0+fs;
+  for(const side of[1,-1]){const x0=side>0?q.p.x+9*k:q.p.x-9*k-tw,x1=x0+tw;
+   if(q.pri&&(x0<mvb[0]||x1>mvb[0]+w))continue;
+   const hit=b=>x0<b[2]+gap&&x1>b[0]-gap&&y0<b[3]+gap&&y1>b[1]-gap;if(box.some(hit)||(q.pri&&dotB.some(b=>b[4]!=q.id&&hit(b))))continue;
+   box.push([x0,y0,x1,y1]);
+   labels+=`<text class="lb ${q.c=='fut'?'fut':''}" x="${side>0?x0:x1}" y="${q.p.y+5*k}" text-anchor="${side>0?'start':'end'}" style="font-size:${fs}px;stroke-width:${3.5*k}px">${esc(NAMES[q.id])}</text>`;break}}
  const cp=P[SEQ[s0]];
  map.setAttribute('viewBox',mvb.join(' '));
  map.innerHTML=base+segs+`<circle class="pulse" cx="${cp.x}" cy="${cp.y}" r="${10*k}"/>`+dots+labels}
@@ -115,9 +132,10 @@ function placeMap(i){mi=i;const [s0,s1]=RANGE[T[i].id];const pts=SEQ.map(id=>P[i
  map.setAttribute('role','img');map.setAttribute('aria-label','Karte: '+T[i].n);
  document.getElementById('ms'+i).appendChild(wrap);drawMap()}
 const ptm=e=>{const r=map.getBoundingClientRect();return[mvb[0]+(e.clientX-r.left)/r.width*mvb[2],mvb[1]+(e.clientY-r.top)/r.height*mvb[3]]};
-function zoomAt(px,py,f){const nw=Math.min(1300,Math.max(25,mvb[2]*f)),s=nw/mvb[2];mvb=[px-(px-mvb[0])*s,py-(py-mvb[1])*s,nw,mvb[3]*s];drawMap()}
+const MAXW=Math.max(G.W,G.H*4/3.4)*1.02;
+function zoomAt(px,py,f){const nw=Math.min(MAXW,Math.max(25,mvb[2]*f)),s=nw/mvb[2];mvb=[px-(px-mvb[0])*s,py-(py-mvb[1])*s,nw,mvb[3]*s];drawMap()}
 map.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=ptm(e);zoomAt(x,y,Math.exp(e.deltaY*.0015))},{passive:false});
-zb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zoomAt(mvb[0]+mvb[2]/2,mvb[1]+mvb[3]/2,+b.dataset.z)});
+zb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fit){mvb=[G.W/2-MAXW/2,G.H/2-MAXW*3.4/8,MAXW,MAXW*3.4/4];drawMap();return}zoomAt(mvb[0]+mvb[2]/2,mvb[1]+mvb[3]/2,+b.dataset.z)});
 const PT=new Map();let moved=0,lastD=0,downT=null;
 map.addEventListener('pointerdown',e=>{PT.set(e.pointerId,[e.clientX,e.clientY]);moved=0;downT=e.target.closest('.hit');if(PT.size==1){try{map.setPointerCapture(e.pointerId)}catch(_){}}});
 map.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const r=map.getBoundingClientRect(),o=PT.get(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);
@@ -130,12 +148,11 @@ let cur=0;
 const ctr=document.getElementById('ctr'),mid=document.getElementById('mid');
 function setCur(i){cur=i;placeMap(i);const s=T[i];ctr.textContent=`Ort ${i+1}/${T.length}`;
  mid.innerHTML=`<b>${esc(s.n)}</b><div class="dots">${T.map((_,j)=>`<i class="${j==i?'on':j<i?'p':''}"></i>`).join('')}</div>`;
- if(location.hash.slice(1)!=s.id)history.replaceState(null,'','#'+s.id)}
+ if(location.hash.slice(1)!=s.id)history.replaceState(null,'','#'+s.id);store.set('last-stop',s.id)}
 function go(i,smooth=true){i=Math.max(0,Math.min(T.length-1,i));rail.scrollTo({left:i*rail.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'auto'});setCur(i)}
 const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting&&e.intersectionRatio>.6){const i=+e.target.dataset.i;if(i!=cur)setCur(i)}},{root:rail,threshold:[.6]});
 [...rail.children].forEach(c=>io.observe(c));
-document.getElementById('edit').onclick=()=>{const ta=rail.children[cur].querySelector('textarea');ta.scrollIntoView({block:'center',behavior:'smooth'});ta.focus({preventScroll:true})};
-addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA')return;if(e.key=='Escape')ov.classList.remove('open');if(e.key=='ArrowRight')go(cur+1);if(e.key=='ArrowLeft')go(cur-1);
+addEventListener('keydown',e=>{if(e.target.tagName=='TEXTAREA'||e.target.tagName=='INPUT')return;if(e.key=='Escape'){ov.classList.remove('open');pf.classList.remove('open')}if(e.key=='ArrowRight')go(cur+1);if(e.key=='ArrowLeft')go(cur-1);
  if(e.key=='ArrowDown'||e.key=='ArrowUp'){const n=state[cur].day+(e.key=='ArrowDown'?1:-1);if(n>=0&&n<T[cur].days.length){e.preventDefault();setDay(cur,n)}}});
 const now=new Date(),todayS=iso(now);
 // overview
@@ -148,17 +165,37 @@ function costSum(){const k={ue:0,es:0};const acts=[],bus=[],fl=[{n:'Hinflug Deut
  const grp=(ic,l,a)=>`<details class="cg"><summary><span>${sm(ic)} ${l} <small class="mut">(${a.length})</small></span><b>${eur(S(a))}</b></summary>${a.map(x=>`<p class="crow"><span>${short(x.d)} · ${x.u?ext(x.u,esc(x.n)):esc(x.n)}</span><span>${eur(x.p)}</span></p>`).join('')}</details>`;
  return `<details class="og csum"><summary><b>Gesamtkosten p.P.</b><span>${eur(tot)}</span></summary><div class="cl2"><p class="crow cg0"><span>${sm('bed')} Unterkunft</span><b>${eur(k.ue)}</b></p><p class="crow cg0"><span>${sm('food')} Essen</span><b>${eur(k.es)}</b></p>${grp('hike','Aktivitäten & Touren',acts)}${grp('bus','Busse',bus)}${grp('plane','Flüge',fl)}</div><p class="mut" style="margin:10px 0 4px">Vor Ort ohne Flüge ${eur(vor)} für ${T.reduce((a,x)=>a+x.days.length,0)} Tage. Pro Ort:</p>${T.map(x=>`<p class="crow"><span>${esc(x.n)}</span><span>${eur(x.days.reduce((a,d)=>a+sum(d),0))}</span></p>`).join('')}</details>`}
 const ov=document.getElementById('ov');
-ov.innerHTML=`<div class="sheet"><div class="ohead"><h2>Übersicht</h2><button id="ovx" aria-label="Schließen">✕</button></div><div class="obody">`+costSum()+T.map((s,i)=>`<div class="og">${IMG[s.id]?`<img class="ogbg" src="${IMG[s.id]}" alt="">`:''}<h3>Ort ${i+1} · ${esc(s.n)} <span>${short(s.a)}${s.a!=s.b?'–'+short(s.b):''}</span></h3>${s.days.map((d,j)=>`<button class="orow${d.date==todayS?' today':''}" data-i="${i}" data-d="${j}"><span class="ic" style="background:${(TC[d.typ]||TC.Aktiv)[1]}">${sm(TYP[d.typ]||'sight')}</span><span class="d">${esc(fmt(d.date))}</span><span class="r">${esc(d.typ=='Reisetag'||d.typ=='Anreise'?d.ort:d.prog.split(/[,;:]/)[0])}</span></button>`).join('')}</div>`).join('')+`<p class="mut credits">Fotos: Wikimedia Commons (freie Lizenzen, Urheber auf der jeweiligen Seite): ${T.filter((x,k)=>SRC[x.id]&&T.findIndex(y=>SRC[y.id]==SRC[x.id])==k).map(x=>ext(SRC[x.id],esc(x.n))).join(', ')}</p></div></div>`;
-ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('#ovx')){ov.classList.remove('open');return}const b=e.target.closest('.orow');if(!b)return;const i=+b.dataset.i;setDay(i,+b.dataset.d);ov.classList.remove('open');go(i,false)});
-document.getElementById('list').onclick=()=>{ov.classList.toggle('open');ov.querySelector('.obody').scrollTop=0};
+ov.innerHTML=`<div class="sheet"><div class="ohead"><h2>Übersicht</h2><button class="ovx" aria-label="Schließen">✕</button></div><div class="obody">`+costSum()+T.map((s,i)=>`<div class="og">${IMG[s.id]?`<img class="ogbg" src="${IMG[s.id]}" alt="">`:''}<h3>Ort ${i+1} · ${esc(s.n)} <span>${short(s.a)}${s.a!=s.b?'–'+short(s.b):''}</span></h3>${s.days.map((d,j)=>`<button class="orow${d.date==todayS?' today':''}" data-i="${i}" data-d="${j}"><span class="ic" style="background:${(TC[d.typ]||TC.Aktiv)[1]}">${sm(TYP[d.typ]||'sight')}</span><span class="d">${esc(fmt(d.date))}</span><span class="r">${esc(d.typ=='Reisetag'||d.typ=='Anreise'?d.ort:d.prog.split(/[,;:]/)[0])}</span></button>`).join('')}</div>`).join('')+`<p class="mut credits">Fotos: Wikimedia Commons (freie Lizenzen, Urheber auf der jeweiligen Seite): ${T.filter((x,k)=>SRC[x.id]&&T.findIndex(y=>SRC[y.id]==SRC[x.id])==k).map(x=>ext(SRC[x.id],esc(x.n))).join(', ')}</p></div></div>`;
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('.ovx')){ov.classList.remove('open');return}const b=e.target.closest('.orow');if(!b)return;const i=+b.dataset.i;setDay(i,+b.dataset.d);ov.classList.remove('open');go(i,false)});
+document.getElementById('list').onclick=()=>{pf.classList.remove('open');ov.classList.toggle('open');ov.querySelector('.obody').scrollTop=0};
+// Profil-Ansicht
+const pf=document.getElementById('pf'),avEl=document.getElementById('av');
+const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
+const initials=n=>n.trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+const avatar=()=>initials(PROF.name)||PERSON;
+const seg=(key,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-k="${key}" data-v="${v}" aria-pressed="${PROF[key]==v}">${l}</button>`).join('')}</div>`;
+function renderProf(){avEl.innerHTML=avatar();
+ pf.innerHTML=`<div class="sheet"><div class="ohead"><h2>Profil</h2><button class="ovx" aria-label="Schließen">✕</button></div><div class="obody">
+ <div class="og"><div class="pfh"><span class="av big" id="av2">${avatar()}</span><label>Name<input id="pname" value="${esc(PROF.name)}" placeholder="Dein Name" autocomplete="name"></label></div></div>
+ <div class="og"><h4>Meine Reisen</h4>${PROF.trips.map(t=>`<div class="trip"><span class="ic">${sm('plane')}</span><span><b>${esc(t.name)}</b><span class="mut">${short(t.from)}${t.from.slice(0,4)} – ${short(t.to)}${t.to.slice(0,4)}</span></span>${t.id==PROF.activeTrip?'<span class="badge">Aktiv</span>':''}</div>`).join('')}
+ <p class="mut" style="margin:10px 2px 0">Weitere Reisen kommen dazu, sobald das Profil mit dem Server verbunden ist.</p></div>
+ <div class="og"><h4>Einstellungen</h4>
+ <div class="set"><span>Design</span>${seg('theme',[['system','Auto'],['dark','Dunkel'],['light','Hell']])}</div>
+ <div class="set"><span>Reisende<small>für Unterkunfts-Links</small></span><div class="step"><button data-tr="-1" aria-label="Weniger">−</button><b>${PROF.travelers}</b><button data-tr="1" aria-label="Mehr">+</button></div></div>
+ <div class="set"><span>Beim Öffnen</span>${seg('start',[['today','Heute'],['last','Zuletzt']])}</div></div>
+ <p class="mut credits">Profil und Notizen sind nur auf diesem Gerät gespeichert.</p></div></div>`}
+renderProf();
+pf.addEventListener('click',e=>{if(e.target===pf||e.target.closest('.ovx')){pf.classList.remove('open');return}const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.k){PROF[b.dataset.k]=b.dataset.v;saveProf();applyTheme();pf.querySelectorAll(`[data-k=${b.dataset.k}]`).forEach(x=>x.setAttribute('aria-pressed',x==b))}
+ if(b.dataset.tr){PROF.travelers=Math.min(9,Math.max(1,PROF.travelers+ +b.dataset.tr));saveProf();b.parentNode.querySelector('b').textContent=PROF.travelers;
+  [...rail.children].forEach((el,i)=>{if(state[i].tab==3)el.querySelector('.pane').innerHTML=pane(i)})}});
+pf.addEventListener('input',e=>{if(e.target.id!='pname')return;PROF.name=e.target.value;saveProf();const a=avatar();avEl.innerHTML=a;pf.querySelector('#av2').innerHTML=a});
+document.getElementById('prof').onclick=()=>{ov.classList.remove('open');pf.classList.add('open');pf.querySelector('.obody').scrollTop=0};
 function todayIdx(){let i=T.findIndex(s=>todayS>=s.a&&todayS<=s.b);if(i<0)i=todayS<T[0].a?0:T.length-1;const d=T[i].days.findIndex(x=>x.date==todayS);if(d>=0)setDay(i,d);return i}
-const ban=document.getElementById('banner');
-if(todayS<T[0].a){const n=Math.round((D(T[0].a)-D(todayS))/864e5);ban.innerHTML=`Noch <b>${n} Tage</b> bis zur Ankunft in Santa Cruz. Wisch nach links und rechts durch die Orte.`}
-else if(todayS>T[T.length-1].b){ban.textContent='Die Reise ist vorbei. Hier ist alles zum Nachschauen.'}
-else{let n=0;for(const s of T)for(const d of s.days)if(d.date<=todayS)n++;ban.innerHTML=`Heute ist <b>Reisetag ${n} von 54</b>.`}
 document.getElementById('today').onclick=()=>go(todayIdx());
 const ro=new ResizeObserver(()=>{rail.scrollLeft=cur*rail.clientWidth;drawMap()});ro.observe(rail);
 const h=location.hash.slice(1),hi=T.findIndex(s=>s.id==h);
-requestAnimationFrame(()=>go(hi>=0?hi:todayIdx(),false));
+const li=PROF.start=='last'?T.findIndex(s=>s.id==store.get('last-stop')):-1;
+requestAnimationFrame(()=>go(hi>=0?hi:li>=0?li:todayIdx(),false));
 addEventListener('hashchange',()=>{const j=T.findIndex(s=>s.id==location.hash.slice(1));if(j>=0&&j!=cur)go(j)});
 }

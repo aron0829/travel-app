@@ -13,8 +13,8 @@
 <meta name="claude:search" content="Mobile Reise-App für eine Rucksackreise durch Bolivien, Peru und Costa Rica. Man wischt nach links und rechts von Ort zu Ort und sieht pro Tag Programm, Sehenswürdigkeiten, regionales Essen, Busfahrten, Unterkunft und Kosten, dazu eigene Notizen. Eine Karte zeigt den aktuellen Standort, die bisherige Route und die noch kommende Strecke. Ähnlich einem Reisetagebuch oder Itinerary-Planer im dunklen Kartenstil.">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#111;--card:#222;--card2:#2b2b2b;--ink:#f3f1ee;--mut:#a8a29a;--acc:#ec7a2c;--acc2:#ffb26b;--sea:#1b2a33;--land:#3a3a38;--hl:#55493a;--line:#ffffff22}
-:root[data-theme=light]{color-scheme:light;--bg:#f2efe9;--card:#fff;--card2:#f4f1ec;--ink:#1c1a17;--mut:#6b645b;--sea:#cfe2ea;--land:#ebe4d6;--hl:#f2d7a8;--line:#00000018}
+:root{color-scheme:dark;--bg:#111;--card:#222;--card2:#2b2b2b;--ink:#f3f1ee;--mut:#a8a29a;--acc:#ec7a2c;--acc2:#ffb26b;--sea:#1b2a33;--land:#3a3a38;--hl:#55493a;--line:#ffffff22;--ink2:#ddd;--link:#ffb26b}
+:root[data-theme=light]{color-scheme:light;--bg:#f2efe9;--card:#fff;--card2:#f4f1ec;--ink:#1c1a17;--mut:#6b645b;--sea:#cfe2ea;--land:#ebe4d6;--hl:#f2d7a8;--line:#00000018;--ink2:#3a352f;--link:#b4470f}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
@@ -23,8 +23,6 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Outfit,s
 button{font:inherit;color:inherit;border:0;background:var(--card2);border-radius:999px;min-height:40px;min-width:40px;padding:0 14px;cursor:pointer}
 button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .today{background:var(--acc);color:#fff;font-weight:600;font-size:14px}
-.banner{margin:0 16px 8px;padding:10px 14px;border-radius:14px;background:var(--card);font-size:14px;color:var(--mut)}
-.banner b{color:var(--acc2)}
 #rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 #rail::-webkit-scrollbar{display:none}
 .stop{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:4px 14px 120px;max-width:100%}
@@ -55,19 +53,19 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline
 .pane h3{margin:0 0 8px;font-size:17px}
 .pane ol,.pane ul{margin:0;padding-left:22px}
 .pane li{margin:4px 0}
-.pane a{color:var(--acc2);text-decoration-thickness:1px;text-underline-offset:3px}
+.pane a,.ovl .obody a:not(.btn){color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
 .pane a.btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:var(--acc);color:#fff;text-decoration:none;border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px}
-.cl>div{padding:10px 0;border-top:1px solid #ffffff14}.cl>div:first-child{border:0;padding-top:2px}
-.cl span{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}.cl p{margin:4px 0 0 22px;font-size:14px;color:#ddd}
+.cl>div{padding:10px 0;border-top:1px solid var(--line)}.cl>div:first-child{border:0;padding-top:2px}
+.cl span{display:flex;align-items:center;gap:6px;font-weight:600;font-size:15px}.cl p{margin:4px 0 0 22px;font-size:14px;color:var(--ink2)}
 .csum>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none;font-size:16px;padding:4px 0}
 .csum>summary::-webkit-details-marker{display:none}.csum>summary span{color:var(--acc);font-weight:700}
 .csum>summary::after{content:"▾";margin-left:8px;color:var(--mut)}.csum[open]>summary::after{content:"▴"}
-.cl2 .crow,.cg summary{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid #ffffff14;margin:0;font-size:15px;color:#fff}
+.cl2 .crow,.cg summary{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-top:1px solid var(--line);margin:0;font-size:15px;color:var(--ink)}
 .cl2 .crow span,.cg summary span{display:flex;align-items:center;gap:6px}
 .cg summary{cursor:pointer;list-style:none}.cg summary::-webkit-details-marker{display:none}
 .cg summary b::after{content:" ▾";color:var(--mut);font-weight:400}.cg[open] summary b::after{content:" ▴"}
 .cg .crow{padding-left:22px;font-size:13px;gap:10px}.crow span:last-child{flex:none;white-space:nowrap}
-.crow{display:flex;justify-content:space-between;margin:2px 0;font-size:14px;color:#ddd}
+.crow{display:flex;justify-content:space-between;margin:2px 0;font-size:14px;color:var(--ink2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{background:var(--card2);border-radius:999px;padding:5px 12px;font-size:14px}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
@@ -98,13 +96,13 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%)}
 .nav .mid{flex:1;text-align:center;font-size:14px}
 .nav>button{background:none;min-width:48px;min-height:48px;display:grid;place-items:center}
-#ov{position:fixed;inset:0;z-index:20;background:#000000a6;display:none;backdrop-filter:blur(2px)}
-#ov.open{display:block}
-#ov .sheet{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));top:calc(40px + env(safe-area-inset-top));max-width:600px;margin:0 auto;background:var(--bg);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px #0008}
-#ov .ohead{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;flex:none;border-bottom:1px solid #ffffff14}
-#ov .obody{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
-#ovx{width:40px;height:40px;border-radius:50%;background:var(--card2);color:#fff;font-size:18px;display:grid;place-items:center;padding:0}
-#ov h2{margin:0;font-size:22px}
+.ovl{position:fixed;inset:0;z-index:20;background:#000000a6;display:none;backdrop-filter:blur(2px)}
+.ovl.open{display:block}
+.ovl .sheet{position:absolute;left:12px;right:12px;bottom:calc(24px + env(safe-area-inset-bottom));top:calc(40px + env(safe-area-inset-top));max-width:600px;margin:0 auto;background:var(--bg);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 -8px 30px #0008}
+.ovl .ohead{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;flex:none;border-bottom:1px solid var(--line)}
+.ovl .obody{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px 14px calc(24px + env(safe-area-inset-bottom))}
+.ovx{width:40px;height:40px;border-radius:50%;background:var(--card2);color:var(--ink);font-size:18px;display:grid;place-items:center;padding:0}
+.ovl h2{margin:0;font-size:22px}
 .og{max-width:560px;margin:0 auto 12px;background:var(--card);border-radius:20px;padding:12px 14px}
 .og h3{margin:2px 0 6px;font-size:16px;font-weight:600}
 .og h3 span{color:var(--mut);font-weight:400;font-size:14px}
@@ -132,13 +130,33 @@ textarea{width:100%;min-height:90px;border:0;border-radius:12px;background:var(-
 .dots{display:flex;gap:4px;justify-content:center;margin-top:4px;flex-wrap:wrap}
 .dots i{width:6px;height:6px;border-radius:50%;background:var(--mut);opacity:.4}
 .dots i.p{opacity:.8;background:var(--acc)}.dots i.on{opacity:1;background:var(--acc2);width:14px;border-radius:3px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.5px}
+.av svg{width:20px;height:20px}
+.av.big{width:64px;height:64px;font-size:24px;flex:none}.av.big svg{width:34px;height:34px}
+.pfh{display:flex;align-items:center;gap:14px}
+.pfh label{flex:1;display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.pfh input{font:600 18px Outfit,sans-serif;color:var(--ink);background:var(--card2);border:0;border-radius:12px;padding:10px 12px;width:100%}
+.pfh input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.og h4{margin:2px 0 10px;font-size:15px;font-weight:600}
+.trip{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;background:var(--card2)}
+.trip .ic{width:40px;height:40px;border-radius:12px;background:var(--acc);color:#fff;display:grid;place-items:center;flex:none}
+.trip b{display:block}.trip .mut{font-size:13px}
+.badge{margin-left:auto;font-size:12px;font-weight:600;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:2px 9px}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border:0;padding-top:0}
+.set>span{font-size:15px}.set>span small{display:block;color:var(--mut);font-size:12px}
+.seg{display:flex;background:var(--card2);border-radius:999px;padding:3px;gap:2px;flex:none}
+.seg button{min-height:34px;padding:0 12px;background:none;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:600}
+.step{display:flex;align-items:center;gap:6px;flex:none}.step b{min-width:22px;text-align:center}
+.step button{min-height:34px;min-width:34px;padding:0;font-size:18px}
 @media(prefers-reduced-motion:reduce){.pulse{animation:none}#rail{scroll-behavior:auto}}
 </style></head><body>
 <div class="top"><h1>Südamerika 2027</h1><span class="ctr" id="ctr"></span><button class="today" id="today">Heute</button></div>
-<div class="banner" id="banner"></div>
 <div id="rail" aria-live="polite"></div>
-<nav class="nav"><button id="edit" aria-label="Notiz schreiben"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25Zm17.7-10.2a1 1 0 0 0 0-1.42l-2.33-2.33a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.83-1.83Z"/></svg></button><div class="mid" id="mid"></div><button id="list" aria-label="Übersicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
-<div id="ov" role="dialog" aria-label="Übersicht"></div>
+<nav class="nav"><button id="prof" aria-label="Profil"><span class="av" id="av"></span></button><div class="mid" id="mid"></div><button id="list" aria-label="Übersicht"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h12M9 12h12M9 18h12"/><circle cx="4" cy="6" r="1.2" fill="currentColor"/><circle cx="4" cy="12" r="1.2" fill="currentColor"/><circle cx="4" cy="18" r="1.2" fill="currentColor"/></svg></button></nav>
+<div id="ov" class="ovl" role="dialog" aria-label="Übersicht"></div>
+<div id="pf" class="ovl" role="dialog" aria-label="Profil"></div>
 <script>
 __JS__
 </script></body></html>
