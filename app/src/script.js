@@ -59,6 +59,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 // ---- Profil
 const TRIP={id:'suedamerika-2027',name:'Südamerika 2027',from:T[0].a,to:T[T.length-1].b};
 const PROF=Object.assign({v:1,name:'',travelers:2,theme:'system',start:'today',trips:[TRIP],activeTrip:TRIP.id},(()=>{try{return JSON.parse(store.get('profile')||'{}')}catch(e){return{}}})());
+PROF.trips=PROF.trips.map(x=>x.id==TRIP.id?Object.assign({},x,{from:TRIP.from,to:TRIP.to}):x);
 const saveProf=()=>store.set('profile',JSON.stringify(PROF));
 const mq=matchMedia('(prefers-color-scheme: light)');
 function applyTheme(){const th=PROF.theme=='system'?(mq.matches?'light':'dark'):PROF.theme;document.documentElement.dataset.theme=th;document.querySelector('meta[name=theme-color]').content=th=='light'?'#f2efe9':'#151515'}
@@ -160,7 +161,7 @@ function actName(d,s){let p=d.prog;const m=p.match(/^Tour Tag (\d)/);if(m)return
  const parts=p.split(/;\s*|:\s+/).map(x=>x.replace(/^(Ankommen|Früh ankommen|Sonntag|Vormittag|Ausschlafen),?\s*/i,'').trim()).filter(x=>x.length>2);return (parts[0]||p).replace(/^./,c=>c.toUpperCase())}
 function costSum(){const k={ue:0,es:0};const acts=[],bus=[],fl=[{n:'Hinflug Deutschland → Santa Cruz',d:'2027-03-21',p:566}];
  T.forEach(x=>x.days.forEach(d=>{k.ue+=d.ue||0;k.es+=d.es||0;if(d.ak)acts.push({u:actUrl(d),n:actName(d,x),d:d.date,p:d.ak});if(d.tr){(/^Flug/.test(d.strecke||'')?fl:bus).push({n:(d.strecke||'').replace(/^Flug /,''),d:d.date,p:d.tr})}}));
- fl.push({n:'Rückflug (Endflug)',d:'2027-05-13',p:545});
+ fl.push({n:'Rückflug (Endflug)',d:T[T.length-1].b,p:545});
  const S=a=>a.reduce((x,y)=>x+y.p,0),vor=k.ue+k.es+S(acts)+S(bus),tot=vor+S(fl);
  const grp=(ic,l,a)=>`<details class="cg"><summary><span>${sm(ic)} ${l} <small class="mut">(${a.length})</small></span><b>${eur(S(a))}</b></summary>${a.map(x=>`<p class="crow"><span>${short(x.d)} · ${x.u?ext(x.u,esc(x.n)):esc(x.n)}</span><span>${eur(x.p)}</span></p>`).join('')}</details>`;
  return `<details class="og csum"><summary><b>Gesamtkosten p.P.</b><span>${eur(tot)}</span></summary><div class="cl2"><p class="crow cg0"><span>${sm('bed')} Unterkunft</span><b>${eur(k.ue)}</b></p><p class="crow cg0"><span>${sm('food')} Essen</span><b>${eur(k.es)}</b></p>${grp('hike','Aktivitäten & Touren',acts)}${grp('bus','Busse',bus)}${grp('plane','Flüge',fl)}</div><p class="mut" style="margin:10px 0 4px">Vor Ort ohne Flüge ${eur(vor)} für ${T.reduce((a,x)=>a+x.days.length,0)} Tage. Pro Ort:</p>${T.map(x=>`<p class="crow"><span>${esc(x.n)}</span><span>${eur(x.days.reduce((a,d)=>a+sum(d),0))}</span></p>`).join('')}</details>`}
