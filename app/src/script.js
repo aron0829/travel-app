@@ -176,7 +176,7 @@ const PERSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const initials=n=>n.trim().split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('');
 const avatar=()=>initials(PROF.name)||PERSON;
 const seg=(key,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-k="${key}" data-v="${v}" aria-pressed="${PROF[key]==v}">${l}</button>`).join('')}</div>`;
-function renderProf(){avEl.innerHTML=avatar();
+function renderProf(){avEl.innerHTML=PERSON;
  pf.innerHTML=`<div class="sheet"><div class="ohead"><h2>Profil</h2><button class="ovx" aria-label="Schließen">✕</button></div><div class="obody">
  <div class="og"><div class="pfh"><span class="av big" id="av2">${avatar()}</span><label>Name<input id="pname" value="${esc(PROF.name)}" placeholder="Dein Name" autocomplete="name"></label></div></div>
  <div class="og"><h4>Meine Reisen</h4>${PROF.trips.map(t=>`<div class="trip"><span class="ic">${sm('plane')}</span><span><b>${esc(t.name)}</b><span class="mut">${short(t.from)}${t.from.slice(0,4)} – ${short(t.to)}${t.to.slice(0,4)}</span></span>${t.id==PROF.activeTrip?'<span class="badge">Aktiv</span>':''}</div>`).join('')}
@@ -191,7 +191,7 @@ pf.addEventListener('click',e=>{if(e.target===pf||e.target.closest('.ovx')){pf.c
  if(b.dataset.k){PROF[b.dataset.k]=b.dataset.v;saveProf();applyTheme();pf.querySelectorAll(`[data-k=${b.dataset.k}]`).forEach(x=>x.setAttribute('aria-pressed',x==b))}
  if(b.dataset.tr){PROF.travelers=Math.min(9,Math.max(1,PROF.travelers+ +b.dataset.tr));saveProf();b.parentNode.querySelector('b').textContent=PROF.travelers;
   [...rail.children].forEach((el,i)=>{if(state[i].tab==3)el.querySelector('.pane').innerHTML=pane(i)})}});
-pf.addEventListener('input',e=>{if(e.target.id!='pname')return;PROF.name=e.target.value;saveProf();const a=avatar();avEl.innerHTML=a;pf.querySelector('#av2').innerHTML=a});
+pf.addEventListener('input',e=>{if(e.target.id!='pname')return;PROF.name=e.target.value;saveProf();pf.querySelector('#av2').innerHTML=avatar()});
 document.getElementById('prof').onclick=()=>{ov.classList.remove('open');pf.classList.add('open');pf.querySelector('.obody').scrollTop=0};
 function todayIdx(){let i=T.findIndex(s=>todayS>=s.a&&todayS<=s.b);if(i<0)i=todayS<T[0].a?0:T.length-1;const d=T[i].days.findIndex(x=>x.date==todayS);if(d>=0)setDay(i,d);return i}
 document.getElementById('today').onclick=()=>go(todayIdx());
