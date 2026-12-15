@@ -47,7 +47,7 @@ li em{font-style:normal;font-size:13px;color:var(--route)}
 </style></head><body>
 <header>
 <h1>54 Tage von Santa Cruz bis an den Strand von Costa Rica</h1>
-<div class="figs"><div><b>3</b>Länder</div><div><b>23</b>Stopps</div><div><b>≈ 95 h</b>im Bus</div><div><b>1</b>Flug Lima → San José</div></div>
+<div class="figs"><div><b>3</b>Länder</div><div><b>22</b>Stopps</div><div><b>≈ 96 h</b>im Bus</div><div><b>1</b>Flug Lima → San José</div></div>
 </header>
 <main>
 <div class="mapbox">
@@ -61,12 +61,12 @@ li em{font-style:normal;font-size:13px;color:var(--route)}
 </div>
 <ol id="list"></ol>
 </main>
-<p class="note">Stand: Plan vom 13.12.2026. Ziehen und Mausrad bzw. zwei Finger zum Verschieben und Zoomen; ein Klick auf einen Stopp zoomt hinein.</p>
+<p class="note">Stand: Plan vom 15.12.2026. Ziehen und Mausrad bzw. zwei Finger zum Verschieben und Zoomen; ein Klick auf einen Stopp zoomt hinein.</p>
 <script>
 {
 const G=__GEO__;
-const SEG=[["sc","sucre","bus"],["sucre","potosi","bus"],["potosi","uyuni","bus"],["uyuni","inca","tour"],["inca","colorada","tour"],["colorada","geysir","tour"],["geysir","uyuni","tour"],["uyuni","oruro","bus"],["oruro","sajama","bus"],["sajama","lapaz","bus"],["lapaz","copa","bus"],["copa","cusco","bus"],["cusco","lares","bus"],["lares","olla","tour"],["olla","cusco","bus"],["cusco","areq","bus"],["areq","colca","tour"],["colca","areq","tour"],["areq","huaca","bus"],["huaca","paracas","tour"],["paracas","huaca","tour"],["huaca","lima","bus"],["lima","sj","flug"],["sj","ma","bus"],["ma","uvita","bus"],["uvita","sj","bus"],["sj","mga","aron"]];
-const LAB={sc:[-1,-1.1],sucre:[1,0],potosi:[1,.6],uyuni:[1,.5],inca:[-1,-.6],colorada:[-1,0],geysir:[1,.6],oruro:[1,0],sajama:[-1,0],lapaz:[1,-.3],copa:[-1,-.7],cusco:[1,.3],lares:[1,-.6],olla:[-1,.2],areq:[1,.3],colca:[-1,.2],huaca:[1,.4],paracas:[-1,.5],lima:[1,-.2],sj:[1,-.5],ma:[-1,0],uvita:[1,.6],mga:[-1,0]};
+const SEG=[["sc","sucre","bus"],["sucre","potosi","bus"],["potosi","uyuni","bus"],["uyuni","inca","tour"],["inca","colorada","tour"],["colorada","geysir","tour"],["geysir","uyuni","tour"],["uyuni","oruro","bus"],["oruro","sajama","bus"],["sajama","lapaz","bus"],["lapaz","copa","bus"],["copa","cusco","bus"],["cusco","lares","bus"],["lares","olla","tour"],["olla","cusco","bus"],["cusco","areq","bus"],["areq","colca","tour"],["colca","areq","tour"],["areq","huaca","bus"],["huaca","paracas","tour"],["paracas","huaca","tour"],["huaca","lima","bus"],["lima","sj","flug"],["sj","pv","bus"],["pv","sj","bus"],["sj","mga","aron"]];
+const LAB={sc:[-1,-1.1],sucre:[1,0],potosi:[1,.6],uyuni:[1,.5],inca:[-1,-.6],colorada:[-1,0],geysir:[1,.6],oruro:[1,0],sajama:[-1,0],lapaz:[1,-.3],copa:[-1,-.7],cusco:[1,.3],lares:[1,-.6],olla:[-1,.2],areq:[1,.3],colca:[-1,.2],huaca:[1,.4],paracas:[-1,.5],lima:[1,-.2],sj:[-1,-.5],pv:[1,.3],mga:[-1,0]};
 const HL=["Bolivia","Peru","Costa Rica"];
 const CN={Bolivia:"BOLIVIEN",Peru:"PERU","Costa Rica":"COSTA RICA",Chile:"CHILE",Brazil:"BRASILIEN",Argentina:"ARGENTINIEN",Colombia:"KOLUMBIEN",Ecuador:"ECUADOR",Paraguay:"PARAGUAY",Nicaragua:"NICARAGUA",Panama:"PANAMA",Venezuela:"VENEZUELA",Honduras:"HONDURAS"};
 const CNP={Bolivia:[760,950],Peru:[525,805],"Costa Rica":[230,170],Chile:[640,1200],Brazil:[880,760],Argentina:[860,1220],Colombia:[420,420],Ecuador:[300,560],Paraguay:[930,1150],Nicaragua:[170,60],Panama:[330,250],Venezuela:[700,250],Honduras:[150,12]};
@@ -95,7 +95,7 @@ function fly(to){cancelAnimationFrame(anim);const from=vb.slice(),t0=performance
 function fit(v){const w=svg.clientWidth||800,h=svg.clientHeight||600,[x,y,W,H]=v;const a=w/h;let nw=W,nh=H;if(W/H<a)nw=H*a;else nh=W/a;return[x-(nw-W)/2,y-(nh-H)/2,nw,nh]}
 function setView(n){document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==n));fly(fit(VIEWS[n]))}
 function pick(id,zoom){sel=id;document.querySelectorAll('li').forEach(l=>l.classList.toggle('on',l.dataset.id==id));const s=S[id];
-  if(zoom){const w=Math.min(vb[2],id=='sj'||id=='ma'||id=='mga'?120:160);const h=w*vb[3]/vb[2];fly([s.x-w/2,s.y-h/2,w,h]);document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',false))}else draw();
+  if(zoom){const w=Math.min(vb[2],id=='sj'||id=='pv'||id=='mga'?120:160);const h=w*vb[3]/vb[2];fly([s.x-w/2,s.y-h/2,w,h]);document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',false))}else draw();
   const li=list.querySelector(`li[data-id="${id}"]`);if(li&&!zoom)li.scrollIntoView({block:'nearest'})}
 document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setView(b.dataset.v)});
 list.addEventListener('click',e=>{const li=e.target.closest('li');if(li)pick(li.dataset.id,true)});

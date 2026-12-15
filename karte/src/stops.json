@@ -180,21 +180,12 @@
 "main": 1
 },
 {
-"id": "ma",
-"n": "Manuel Antonio",
-"lat": 9.39,
-"lon": -84.14,
-"d": "05.–09.05.",
-"t": "Strand, Nationalpark",
-"main": 1
-},
-{
-"id": "uvita",
-"n": "Uvita",
-"lat": 9.15,
-"lon": -83.74,
-"d": "09.–12.05.",
-"t": "Walflosse, Wasserfälle, Strand",
+"id": "pv",
+"n": "Puerto Viejo",
+"lat": 9.656,
+"lon": -82.754,
+"d": "05.–12.05.",
+"t": "Karibik, Fahrrad-Strände, Cahuita, Dschungel",
 "main": 1
 },
 {
