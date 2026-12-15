@@ -52,7 +52,12 @@ button:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline
 .tabs button[aria-selected=true]{background:var(--acc);color:#fff}
 .tabs svg{width:20px;height:20px}
 .pane h3{margin:0 0 8px;font-size:17px}
-.pane h3.ph{display:flex;align-items:center;gap:8px}.ph .ic{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;flex:none}
+.pane h3.ph{display:flex;align-items:center;gap:8px}
+.q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);font-size:12px;font-weight:800;line-height:1;margin-left:6px;vertical-align:1px;flex:none;cursor:help}
+.qn{display:flex;gap:8px;align-items:flex-start;margin:0 0 8px;font-size:14px;color:var(--ink2)}.qn .q{margin:1px 0 0}
+.dl .q,.orow .q,.ph .q{margin-left:0}
+.dl .ic{position:relative}.q.qb{position:absolute;top:-6px;right:-7px;width:15px;height:15px;font-size:10px;background:var(--card);margin:0}
+.ph .ic{width:26px;height:26px;border-radius:50%;color:#fff;display:grid;place-items:center;flex:none}
 .pane ol,.pane ul{margin:0;padding-left:22px}
 .pane li{margin:4px 0}
 .pane a,.ovl .obody a:not(.btn){color:var(--link);text-decoration-thickness:1px;text-underline-offset:3px}
